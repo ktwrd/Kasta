@@ -31,7 +31,7 @@
     <!-- Storage -->
     <PackageVersion Include="AWSSDK.S3" Version="4.1.2.1" />
     <!-- Geolocation Network Data -->
-    <PackageVersion Include="MaxMind.GeoIP2" Version="6.1.0" />
+    <PackageVersion Include="MaxMind.GeoIP2" Version="6.2.0" />
     <PackageVersion Include="GeoTimeZone" Version="6.1.0" />
     <!-- Content parsing/manupliation -->
     <PackageVersion Include="Magick.NET-Q16-HDRI-AnyCPU" Version="15.1.1" />
