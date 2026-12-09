@@ -68,7 +68,6 @@ public class S3Service
             InputStream = stream,
             PartSize = 6291456, // 6 MB.
             Key = location,
-            ContentType = MimeTypes.GetMimeType(Path.GetFileName(location)),
             ChecksumAlgorithm = ChecksumAlgorithm.SHA256
         };
         _log.Debug($"[location={location}] Uploading to AWS with {nameof(TransferUtility)}");

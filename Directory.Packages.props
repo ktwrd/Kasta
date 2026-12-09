@@ -37,7 +37,7 @@
     <!-- Content parsing/manupliation -->
     <PackageVersion Include="Magick.NET-Q16-HDRI-AnyCPU" Version="15.1.2" />
     <PackageVersion Include="Markdig" Version="1.6.0" />
-    <PackageVersion Include="MimeTypes" Version="2.5.2" />
+    <PackageVersion Include="ManagedCode.MimeTypes" Version="10.1.13" />
     <!-- Logging/Error Tracing -->
     <PackageVersion Include="NLog" Version="6.2.2" />
     <PackageVersion Include="NLog.Web.AspNetCore" Version="6.3.0" />

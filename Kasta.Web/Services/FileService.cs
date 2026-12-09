@@ -1,10 +1,10 @@
+using System.Collections.Frozen;
 using System.Text.Json;
-using Amazon.S3.Model;
 using ImageMagick;
 using Kasta.Data;
 using Kasta.Data.Models;
-using Kasta.Data.Models.Audit;
 using Kasta.Shared.Helpers;
+using ManagedCode.MimeTypes;
 using Microsoft.EntityFrameworkCore;
 using NLog;
 
@@ -399,6 +399,49 @@ public class FileService
     {
         return _genericFileService.GetStreamAsync(file.RelativeLocation).GetAwaiter().GetResult();
     }
+
+    public string GetMimeType(Stream stream, string filename)
+    {
+        // attempt mime type sniffing first THEN fallback to extensions
+        if (MimeHelper.TryGetMimeTypeByContent(stream, out var detected))
+        {
+            return detected;
+        }
+
+        return GetMimeType(filename);
+    }
+    public string GetMimeType(string filename)
+    {
+        var ext = Path.GetExtension(filename).TrimStart('.');
+        if (AdditionalMimeTypeMap.TryGetValue(ext, out var customMimeType))
+        {
+            return customMimeType;
+        }
+
+        if (MimeHelper.TryGetMimeTypeInfoByExtension(filename, out var info))
+        {
+            return info.Mime;
+        }
+
+        return MimeHelper.DefaultMimeType;
+    }
+
+    private static readonly FrozenDictionary<string, string> AdditionalMimeTypeMap
+        = new Dictionary<string, string>()
+        {
+            ["cs"] = "text/plain",
+            ["rs"] = "text/plain",
+            ["razor"] = "text/plain",
+            ["sql"] = "text/plain",
+            ["tsql"] = "text/plain",
+            ["md"] = "text/plain",
+            ["yni"] = "text/plain",
+            ["plist"] = "text/plain",
+            ["log"] = "text/plain",
+            ["diff"] = "text/plain",
+            ["inf"] = "text/plain",
+            ["fx"] = "text/plain",
+        }.ToFrozenDictionary();
 
     public async Task<bool> AllowPlaintextPreview(FileModel file)
     {

@@ -28,6 +28,7 @@
     <PackageReference Include="EFCoreSecondLevelCacheInterceptor" />
     <PackageReference Include="EFCoreSecondLevelCacheInterceptor.EasyCaching.Core" />
     <PackageReference Include="HtmlSanitizer" />
+    <PackageReference Include="ManagedCode.MimeTypes" />
     <PackageReference Include="MessagePack" />
     <PackageReference Include="Magick.NET-Q16-HDRI-AnyCPU" />
     <PackageReference Include="Markdig" />
@@ -41,7 +42,6 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" />
-    <PackageReference Include="MimeTypes" />
     <PackageReference Include="NeoSmart.PrettySize" />
     <PackageReference Include="NLog" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
