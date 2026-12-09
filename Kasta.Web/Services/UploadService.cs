@@ -10,22 +10,18 @@ namespace Kasta.Web.Services;
 public class UploadService
 {
     private readonly Logger _log = LogManager.GetCurrentClassLogger();
-    private readonly KastaDbContext _db;
     private readonly ShortUrlService _shortUrlService;
     private readonly FileService _fileService;
     private readonly GenericFileService _genericFileService;
     private readonly PreviewService _previewService;
-    private readonly KastaConfig _cfg;
     private readonly IDbContextFactory<KastaDbContext> _dbFactory;
 
     public UploadService(IServiceProvider services)
     {
-        _db = services.GetRequiredService<KastaDbContext>();
         _shortUrlService = services.GetRequiredService<ShortUrlService>();
         _fileService = services.GetRequiredService<FileService>();
         _genericFileService = services.GetRequiredService<GenericFileService>();
         _previewService = services.GetRequiredService<PreviewService>();
-        _cfg = services.GetRequiredService<KastaConfig>();
         _dbFactory = services.GetRequiredService<IDbContextFactory<KastaDbContext>>();
     }
 

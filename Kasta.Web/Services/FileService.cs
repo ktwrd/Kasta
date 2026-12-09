@@ -7,6 +7,7 @@ using Kasta.Data.Models.Audit;
 using Kasta.Shared.Helpers;
 using Microsoft.EntityFrameworkCore;
 using NLog;
+using System.Collections.Frozen;
 
 namespace Kasta.Web.Services;
 
@@ -404,24 +405,27 @@ public class FileService
     {
         if (string.IsNullOrEmpty(file.MimeType)) return false;
         
-        var mimeType = file.MimeType?.Trim().ToLower();
+        var mimeType = file.MimeType?.Trim().ToLowerInvariant();
 
         if (_systemSettings.FileServicePlainTextPreviewSizeLimitEnforce)
         {
-            var defaultLimit = Math.Max(-1, _systemSettings.FileServicePlainTextPreviewSizeLimit.GetValueOrDefault(SystemSettingsProxy.DefaultValues.FileServicePlainTextPreviewSizeLimit));
+            var sysLimit = _systemSettings.FileServicePlainTextPreviewSizeLimit.GetValueOrDefault(SystemSettingsProxy.DefaultValues.FileServicePlainTextPreviewSizeLimit);
+            var defaultLimit = Math.Max(-1, sysLimit);
             if (defaultLimit <= 0) return false;
             if (file.Size > defaultLimit) return false;
         }
 
+        if (mimeType == null) return false;
+
         if (FallbackMimeBlacklist.Contains(mimeType))
             return false;
-        if (mimeType?.StartsWith("text/") ?? false)
+        if (mimeType.StartsWith("text/", StringComparison.OrdinalIgnoreCase))
             return true;
         
         return FallbackMimeWhitelist.Contains(mimeType);
     }
 
-    private static readonly string[] FallbackMimeWhitelist = [
+    private static readonly FrozenSet<string> FallbackMimeWhitelist = [
         "application/json",
         "application/javascript",
         "application/xml",
@@ -433,7 +437,7 @@ public class FileService
         "application/postscript",
         "application/x-perl"
     ];
-    private static readonly string[] FallbackMimeBlacklist = [
+    private static readonly FrozenSet<string> FallbackMimeBlacklist = [
         "text/rtf",
         "text/richtext"
     ];
