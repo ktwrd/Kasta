@@ -1,13 +1,11 @@
 using Kasta.Shared;
 using Kasta.Web;
+using Kasta.Web.Helpers;
 using Microsoft.IdentityModel.Logging;
 using NLog;
 using NLog.Web;
-using LogLevel = Microsoft.Extensions.Logging.LogLevel;
-using Trace = System.Diagnostics.Trace;
-using MinDataRate = Microsoft.AspNetCore.Server.Kestrel.Core.MinDataRate;
-using Kasta.Web.Helpers;
 using Sentry.NLog;
+using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 #if DEBUG
 FeatureFlags.SetEnvironment(FeatureFlags.EnvironmentValueDevelopment);
@@ -15,13 +13,12 @@ FeatureFlags.SetEnvironment(FeatureFlags.EnvironmentValueDevelopment);
 FeatureFlags.EnsureEnvironmentValue();
 if (args.Any(e => string.Equals("docker", e, StringComparison.OrdinalIgnoreCase)))
 {
-Environment.SetEnvironmentVariable(FeatureFlags.Keys.RunningInDocker, "true");
+    Environment.SetEnvironmentVariable(FeatureFlags.Keys.RunningInDocker, "true");
 }
-if (FeatureFlags.IsDevelopmentEnvironment ||
-FeatureFlags.ShowPrivateInformationWithAspNet)
+if (FeatureFlags.IsDevelopmentEnvironment || FeatureFlags.ShowPrivateInformationWithAspNet)
 {
-IdentityModelEventSource.ShowPII = true;
-IdentityModelEventSource.LogCompleteSecurityArtifact = true;
+    IdentityModelEventSource.ShowPII = true;
+    IdentityModelEventSource.LogCompleteSecurityArtifact = true;
 }
 
 InitializeNLog();
@@ -39,7 +36,6 @@ return;
 Task RunServer(string[] args)
 {
     var h = Host.CreateDefaultBuilder(args)
-        .UseNLog()
         .ConfigureWebHostDefaults(webBuilder =>
         {
             webBuilder.UseStartup<Startup>();
@@ -56,6 +52,8 @@ Task RunServer(string[] args)
                     opts.MaxRequestBodySize = Sentry.Extensibility.RequestSize.Always;
                 });
             }
+
+            webBuilder.UseNLog();
         });
     return h.RunConsoleAsync();
 }
@@ -81,7 +79,7 @@ static void InitializeNLog()
 
     if (string.IsNullOrEmpty(FeatureFlags.SentryDsn)) return;
     Console.WriteLine(prefix + " Enabling Sentry Integration: " + FeatureFlags.SentryDsn);
-    LogManager.Configuration?.AddSentry(SetSentryOptions);
+    LogManager.Configuration?.AddSentry(SetNLogSentryOptions);
 }
 static void SetSentryOptions(SentryOptions opts)
 {
@@ -89,9 +87,9 @@ static void SetSentryOptions(SentryOptions opts)
     opts.Release = typeof(Program).Assembly.GetName().Version?.ToString();
     opts.SendDefaultPii = true;
     opts.AttachStacktrace = true;
-    opts.EnableLogs = true;
     opts.DiagnosticLevel = SentryLevel.Debug;
     opts.TracesSampleRate = 1.0;
+    if (FeatureFlags.RunningInDocker) opts.Distribution = "Docker";
 #if DEBUG
     opts.Debug = true;
 #else
@@ -101,17 +99,18 @@ static void SetSentryOptions(SentryOptions opts)
     {
         opts.FromConfiguration();
     }
-    if (opts is SentryNLogOptions nlogOptions)
+}
+
+static void SetNLogSentryOptions(SentryNLogOptions opts)
+{
+    if (File.Exists(FeatureFlags.XmlConfigLocation))
     {
-        if (File.Exists(FeatureFlags.XmlConfigLocation))
-        {
-            nlogOptions.FromConfiguration();
-        }
-        else
-        {
-            nlogOptions.MinimumBreadcrumbLevel = NLog.LogLevel.Trace;
-            nlogOptions.MinimumEventLevel = NLog.LogLevel.Warn;
-        }
+        opts.FromConfiguration();
+    }
+    else
+    {
+        opts.MinimumBreadcrumbLevel = NLog.LogLevel.Trace;
+        opts.MinimumEventLevel = NLog.LogLevel.Warn;
     }
 }
 static void CheckConfiguration()
@@ -176,15 +175,14 @@ static void CheckConfiguration()
             Environment.Exit(1);
             return;
         }
-        else
-        {
-            logger.Info($"Configuration file found! ({FeatureFlags.XmlConfigLocation})");
-        }
+
+        logger.Info($"Configuration file found! ({FeatureFlags.XmlConfigLocation})");
 #if !DEBUG
     }
     catch (Exception ex)
     {
-        logger.Fatal(ex, "Failed to check configuration!");
+        var e = new KastaStartupFailureException("Failed to validate/initialize configuration (application now shutting down)", ex);
+        logger.Fatal(e);
         Environment.Exit(1);
     }
 #endif

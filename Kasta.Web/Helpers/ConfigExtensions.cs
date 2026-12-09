@@ -1,9 +1,9 @@
 ﻿using Kasta.Shared;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Sentry.NLog;
 
 using XmlSentryLevel = Kasta.Shared.SentryConfig.XmlSentryLevel;
 using XmlNLogLogLevel = Kasta.Shared.SentryNLogConfigElement.XmlLogLevel;
-using Sentry.NLog;
 
 namespace Kasta.Web.Helpers;
 
@@ -35,15 +35,15 @@ public static class ConfigExtensions
                 opts.Limits.MaxRequestBufferSize = limits.MaxRequestBufferSize.Value;
             }
         }
-        if (limits.MaxRequestLineSize != null && limits.MaxRequestLineSize.HasValue)
+        if (limits.MaxRequestLineSize is not null)
         {
             opts.Limits.MaxRequestLineSize = limits.MaxRequestLineSize.Value;
         }
-        if (limits.MaxRequestHeadersTotalSize != null && limits.MaxRequestHeadersTotalSize.HasValue)
+        if (limits.MaxRequestHeadersTotalSize is not null)
         {
             opts.Limits.MaxRequestHeadersTotalSize = limits.MaxRequestHeadersTotalSize.Value;
         }
-        if (limits.MaxRequestHeaderCount != null && limits.MaxRequestHeaderCount.HasValue)
+        if (limits.MaxRequestHeaderCount is not null)
         {
             opts.Limits.MaxRequestHeaderCount = limits.MaxRequestHeaderCount.Value;
         }
@@ -153,9 +153,9 @@ public static class ConfigExtensions
             }
         }
 
-        if (cfg.Sentry.TracesSampleRate != null && cfg.Sentry.TracesSampleRate.HasValue)
+        if (cfg.Sentry.TracesSampleRate is not null)
         {
-            if (cfg.Sentry.TracesSampleRate < 0.0f)
+            if (cfg.Sentry.TracesSampleRate <= 0.0f)
             {
                 opts.TracesSampleRate = null;
             }
@@ -177,15 +177,6 @@ public static class ConfigExtensions
         if (cfg.Sentry.MaxBreadcrumbs.HasValue)
         {
             opts.MaxBreadcrumbs = cfg.Sentry.MaxBreadcrumbs.Value;
-        }
-
-        if (cfg.Sentry.EnableLogs.HasValue)
-        {
-            opts.EnableLogs = cfg.Sentry.EnableLogs.Value;
-        }
-        if (cfg.Sentry.EnableMetrics.HasValue)
-        {
-            opts.EnableLogs = cfg.Sentry.EnableMetrics.Value;
         }
 
         if (!string.IsNullOrWhiteSpace(cfg.Sentry.CacheDirectoryPath))
