@@ -7,6 +7,7 @@ using Kasta.Data.Models.Audit;
 using Kasta.Shared.Helpers;
 using Microsoft.EntityFrameworkCore;
 using NLog;
+using System.Collections.Frozen;
 
 namespace Kasta.Web.Services;
 
