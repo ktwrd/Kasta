@@ -27,7 +27,7 @@
     }
 
     var codeBlockClass = "";
-    var fileExtension = System.IO.Path.GetExtension(Model.File.Filename)?.Substring(1);;
+    var fileExtension = System.IO.Path.GetExtension(Model.File.Filename)?[1..];
     if (!string.IsNullOrEmpty(fileExtension) &&
         !string.IsNullOrEmpty(Model.PreviewContent))
     {
