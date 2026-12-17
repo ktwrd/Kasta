@@ -36,7 +36,7 @@ public class FileController : Controller
 
     [HttpGet("~/d/{id}")]
     [HttpGet("~/File/Details/{id}")]
-    public async Task<IActionResult> Details(string id)
+    public async Task<IActionResult> Details(string? id)
     {
         id = id?.Trim();
         if (string.IsNullOrEmpty(id))
@@ -62,7 +62,7 @@ public class FileController : Controller
 
             if ((userModel?.Id ?? "invalid") != file.CreatedByUserId &&
                 userModel == null ||
-                (userModel != null && !userModel.IsAdmin && !await _userManager.IsInRoleAsync(userModel, RoleKind.FileAdmin)))
+                (userModel is { IsAdmin: false } && !await _userManager.IsInRoleAsync(userModel, RoleKind.FileAdmin)))
             {
                 Response.StatusCode = 404;
                 return View("NotFound");
@@ -118,7 +118,7 @@ public class FileController : Controller
             scope?.Dispose();
             return View("NotFound");
         }
-        _log.LogDebug("Fetching file with requested ID \"{Id}\"", id);
+        _log.LogDebug("Fetching file with requested ID: {Id}", id);
         var file = await _db.GetFileAsync(id, includeAuthor: false, includePreview: true, includeImageInfo: true);
         if (file == null)
         {
